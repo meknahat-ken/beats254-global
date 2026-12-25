@@ -123,7 +123,7 @@ form.box{display:grid;gap:.7rem;margin-top:1.4rem}
 <ul>
 <li><strong>Free for 30 days.</strong> Upload and sell from the day you join.</li>
 <li><strong>Activation: KSh 1,300</strong>, paid once after the trial by M-Pesa to Paybill 444174, account 00633 (G STAR).</li>
-<li><strong>Credits: KSh 100 each</strong>, bought in KSh 100 steps. One completed sale uses one credit.</li>
+<li><strong>Pay as you go: KSh 100 per completed sale.</strong> Or prepay credits in KSh 100 steps. Sales pause if you owe more than KSh 500.</li>
 <li><strong>Founders join free for good.</strong> Founding places are by invitation.</li>
 </ul>
 <p class="meta">During the trial, each sale still counts as KSh 100 owed to us. It is settled when you activate.</p>
@@ -172,7 +172,7 @@ function beatCard(b){
   if(p.lease!=null) buttons.push('<button class="btn solid" data-buy="'+b.id+'" data-lic="lease">Lease '+ksh(p.lease)+'</button>');
   if(p.purchase!=null) buttons.push('<button class="btn solid" data-buy="'+b.id+'" data-lic="purchase">'+(b.bid?'Bid from ':'Purchase ')+ksh(p.purchase)+'</button>');
   return '<article class="card"><div class="cov"><img src="covers/'+b.id+'.jpg" alt=""></div>'
-    +'<h3>'+b.title+'</h3><p class="meta">Producer: '+b.producer.name+'</p>'
+    +'<h3>'+b.title+'</h3><p class="meta">Producer: '+b.producer.name+'</p>'+(b.offer?'<p class="meta"><strong>Launch offer</strong> on purchase</p>':'')
     +'<p><button class="btn" data-prev="'+b.id+'">Preview</button></p>'
     +'<div class="row">'+buttons.join(' ')+'</div></article>';
 }
@@ -191,7 +191,7 @@ function openPanel(b,lic){
   const box=$('pBody');
   box.innerHTML='';
   const intro=document.createElement('p');
-  intro.textContent=bid?'Bids open at '+ksh(p)+'. Email your bid to the producer. The highest bid wins.':'Licence price: '+ksh(p)+'.';
+  intro.textContent=bid?'Bids open at '+ksh(p)+'. Email your bid to the producer. The highest bid wins.':'Licence price: '+ksh(p)+(b.offer&&lic==='purchase'?' (launch offer).':'.');
   box.appendChild(intro);
   const ol=document.createElement('ol');
   ol.className='steps';
@@ -211,18 +211,18 @@ function openPanel(b,lic){
   $('overlay').hidden=false;
 }
 
-function playPreview(id,title){
+function playPreview(id,title,src){
   if(loaded===id&&!audio.paused){audio.pause();return;}
-  if(loaded!==id){audio.src='previews/'+id+'.mp3';loaded=id;}
+  if(loaded!==id){audio.src=src||('previews/'+id+'.mp3');loaded=id;}
   $('ttl').hidden=false;
   $('ttl').textContent=title;
   audio.play().catch(()=>{});
 }
-audio.onerror=()=>{$('ttl').hidden=false;$('ttl').textContent='Preview not found. The producer uploads previews/'+loaded+'.mp3.';};
+audio.onerror=()=>{$('ttl').hidden=false;$('ttl').textContent='Preview not found for this beat. The producer needs to upload its MP3.';};
 
 document.addEventListener('click',e=>{
   const pv=e.target.closest('[data-prev]');
-  if(pv){const b=(BEATS||[]).find(x=>x.id===pv.dataset.prev); if(b) playPreview(b.id,b.title+', preview'); return;}
+  if(pv){const b=(BEATS||[]).find(x=>x.id===pv.dataset.prev); if(b) playPreview(b.id,b.title+', preview',b.file); return;}
   const bu=e.target.closest('[data-buy]');
   if(bu){const b=(BEATS||[]).find(x=>x.id===bu.dataset.buy); if(b) openPanel(b,bu.dataset.lic); return;}
 });
